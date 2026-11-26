@@ -9,24 +9,37 @@ export const googleAuth = async (req, res) => {
 
     try {
  
-        const{name,email}=req.body;
+        const { name, email } = req.body;
 
-        let user = await User.findOne({email});
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            !name.trim() ||
+            !email.trim()
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Name and email are required.",
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+        let user = await User.findOne({ email: normalizedEmail });
 
         if(!user){
             user = await User.create({
-                name,
-                email
+                name: name.trim(),
+                email: normalizedEmail
             })
 
             
         }
 
-        let token = await genToken(user._id)
+        const token = await genToken(user._id)
             res.cookie("token",token,{
-                http:true,
-                secure:false,
-                sameSite:"strict",
+                httpOnly:true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
                 maxAge:7*24*60*60*1000
             }
             )
@@ -51,8 +64,11 @@ export const googleAuth = async (req, res) => {
   export const logOut = async (req, res) => {
 
     try{
-
-         await res.clearCookie("token")
+         res.clearCookie("token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
+         })
           return res.status(200).json({
             success:true,
             message:"user logged out successfully"

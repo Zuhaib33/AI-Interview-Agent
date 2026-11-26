@@ -1,30 +1,42 @@
-import React from 'react'
 import { BsRobot } from "react-icons/bs";
 import { GiStarsStack } from "react-icons/gi";
 import { FcGoogle } from "react-icons/fc";
 import { auth ,provider} from '../../utils/Firebase';
 import { signInWithPopup } from "firebase/auth";
 import axios from 'axios';
-import { ServerUrl } from '../App.jsx';
+import { ServerUrl } from '../config.js';
+import { useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 
 const Auth = () => {
+  const navigate = useNavigate();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleGoogleAuth = async () => {
+    if (isLoading) return;
+    setIsLoading(true);
+
     try{
-
         const res = await signInWithPopup(auth,provider)
-        let user = res.user;
-        let name= user.displayName;
-        let email=user.email;
-        const result =  await axios.post(ServerUrl+'/api/user/google',
-           {name,email} ,{withCredentials:true})
-           console.log(result.data)
-        
-        
+        const user = res.user;
+        const name = user.displayName?.trim();
+        const email = user.email?.trim();
 
+        if (!name || !email) {
+          throw new Error("Google account is missing a name or email.");
+        }
+
+        await axios.post(
+          `${ServerUrl}/api/user/google`,
+          { name, email },
+          { withCredentials: true }
+        );
+        navigate('/', { replace: true });
     }catch (error) {
-      console.log(error)
+      console.error(error);
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -41,7 +53,7 @@ const Auth = () => {
           </div>
 
           
-          <h2 className=' font-semibold mb-6 text-center inline'>IntetrviewIQ.AI</h2>
+          <h2 className=' font-semibold mb-6 text-center inline'>InterviewIQ.AI</h2>
 
           
           
@@ -61,7 +73,8 @@ const Auth = () => {
 
         <button className='flex flex-row items-center justify-center gap-2 w-full bg-black text-white
          rounded-3xl font-semibold py-2 px-4  shadow-md hover:bg-gray-800 transition duration-300
-          ease-in-out mt-6 hover:px-5 ' onClick={handleGoogleAuth}>
+          ease-in-out mt-6 hover:px-5 disabled:opacity-60 disabled:cursor-not-allowed'
+           onClick={handleGoogleAuth} disabled={isLoading}>
           <FcGoogle className=' size-6' />
            <p className=''>Continue with Google</p>
         </button>

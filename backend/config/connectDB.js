@@ -5,13 +5,16 @@ import mongoose from 'mongoose';
 
 const connectDB = async () => {
 	try {
+		if (!process.env.MONGODB_URI) {
+			throw new Error("MONGODB_URI is not configured.");
+		}
 
-		await mongoose.connect("mongodb+srv://zuhaib:agnet414@cluster0.eesb6jt.mongodb.net");
+		await mongoose.connect(process.env.MONGODB_URI);
 		console.log('MongoDB connected');
         
 	} catch (error) {
 		console.error('MongoDB connection failed:', error.message);
-		
+		throw error;
 	}
 };
 

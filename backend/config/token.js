@@ -1,14 +1,15 @@
 import jwt from "jsonwebtoken";
 
-const genToken = async (userid) => {
-
-    try{
-        const token = jwt.sign({userid}, process.env.JWT_SECRET_KEY, {expiresIn: "7d"});
-    return token;
-    }catch (error) {
-        console.log(error);
+const genToken = (userid) => {
+    if (!process.env.JWT_SECRET_KEY) {
+        throw new Error("JWT_SECRET_KEY is not configured.");
     }
 
+    return jwt.sign(
+        { userId: userid },
+        process.env.JWT_SECRET_KEY,
+        { expiresIn: "7d" }
+    );
 }
 
 export default genToken;
