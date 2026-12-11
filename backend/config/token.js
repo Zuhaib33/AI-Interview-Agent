@@ -8,7 +8,7 @@ const genToken = (userid) => {
     return jwt.sign(
         { userId: userid },
         process.env.JWT_SECRET_KEY,
-        { expiresIn: "7d" }
+        { expiresIn: "10d" }
     );
 }
 
