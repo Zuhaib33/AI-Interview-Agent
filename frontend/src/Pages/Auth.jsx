@@ -7,9 +7,12 @@ import axios from 'axios';
 import { ServerUrl } from '../config.js';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { setUserData } from '../Redux/userSlice';
 
 
 const Auth = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -27,14 +30,16 @@ const Auth = () => {
           throw new Error("Google account is missing a name or email.");
         }
 
-        await axios.post(
+        const result = await axios.post(
           `${ServerUrl}/api/user/google`,
           { name, email },
           { withCredentials: true }
         );
+        dispatch(setUserData(result.data.user));
         navigate('/', { replace: true });
     }catch (error) {
       console.error(error);
+      dispatch(setUserData(null));
     } finally {
       setIsLoading(false);
     }

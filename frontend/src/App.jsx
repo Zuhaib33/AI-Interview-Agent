@@ -5,22 +5,26 @@ import Auth from './Pages/Auth.jsx'
 import { useEffect } from 'react'
 import axios from 'axios'
 import { ServerUrl } from './config.js'
+import { useDispatch } from 'react-redux'
+import { setUserData } from './redux/userSlice.js'
 
 const App = () => {
 
+  const dispatch = useDispatch();
   useEffect(() => {
     const getUser = async () => {
       try{
         const result = await axios.get(ServerUrl + "/api/user/currentUser", { withCredentials: true });
-        console.log(result.data);
+        dispatch(setUserData(result.data.user));
       }catch(err){
         if (err.response?.status !== 401) {
           console.error(err);
+          dispatch(setUserData(null));
         }
       }
     }
     getUser();
-  }, []);
+  }, [dispatch]);
 
 
 
