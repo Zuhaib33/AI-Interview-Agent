@@ -11,7 +11,7 @@ import { useDispatch } from 'react-redux';
 import { setUserData } from '../Redux/userSlice';
 
 
-const Auth = () => {
+const Auth = ({isModel=false}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
